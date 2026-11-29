@@ -12,7 +12,10 @@ FOLDERS = [
 def answer(msg):
     method = msg.get("method")
     if method == "initialize":
-        return {"protocolVersion": "2025-06-18", "serverInfo": {"name": "varsto", "version": "0.0.0-test"}}
+        return {
+            "protocolVersion": "2025-06-18",
+            "serverInfo": {"name": "varsto", "version": "0.0.0-test"},
+        }
     if method == "tools/list":
         return {"tools": [{"name": "varsto_folders"}, {"name": "varsto_write"}]}
     if method == "tools/call":
@@ -39,7 +42,14 @@ def main():
         if mode == "silent" and msg.get("method") == "tools/list":
             continue  # never answers: the client must time out
         if mode == "error" and msg.get("method") == "tools/list":
-            out = {"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32000, "message": "vault is locked"}}
+            out = {
+                "jsonrpc": "2.0",
+                "id": msg["id"],
+                "error": {"code": -32000, "message": "vault is locked"},
+            }
+        elif mode == "badjson" and msg.get("method") == "tools/call":
+            result = {"content": [{"type": "text", "text": "{not json"}], "isError": False}
+            out = {"jsonrpc": "2.0", "id": msg["id"], "result": result}
         else:
             out = {"jsonrpc": "2.0", "id": msg["id"], "result": answer(msg)}
         print(json.dumps(out), flush=True)

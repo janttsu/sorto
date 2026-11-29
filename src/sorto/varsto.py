@@ -170,7 +170,10 @@ class VarstoMcp:
             raise VarstoError(f"{name}: {text.strip() or 'refused'}")
         stripped = text.strip()
         if stripped[:1] in ("{", "["):
-            return json.loads(stripped)
+            try:
+                return json.loads(stripped)
+            except json.JSONDecodeError as e:
+                raise VarstoError(f"{name}: the answer is not JSON") from e
         return text
 
     def folders(self) -> list[dict[str, Any]]:

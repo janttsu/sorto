@@ -45,6 +45,11 @@ def test_no_answer_times_out() -> None:
             v.tool_names()
 
 
+def test_a_tool_answer_that_is_not_json_is_a_varsto_error() -> None:
+    with fake("badjson") as v, pytest.raises(VarstoError, match="not JSON"):
+        v.folders()
+
+
 def test_missing_binary_is_a_clear_error() -> None:
     with pytest.raises(VarstoError, match="was not found"):
         VarstoMcp(["no-such-varsto-binary-xyz"]).start()

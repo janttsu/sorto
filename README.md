@@ -84,7 +84,7 @@ sorto varsto sort archive --dry-run   # which files would be analysed; no model,
 sorto varsto sort archive             # analyse, file and index the folder
 ```
 
-`sort` reads each file that has a plain copy on this device and no current analysis, asks the local model for a Johnny.Decimal ID, records the analysis in Varsto, moves the file to its ID inside the same folder, and keeps `JDex.md` up to date. Varsto never replaces a file (a clash gets a new name), keeps the previous version of a file it replaces, and removes only empty folders. Files kept as placeholders are skipped and listed.
+`sort` reads each file that has a plain copy on this device and no current analysis, asks the local model for a Johnny.Decimal ID, records the analysis in Varsto, moves the file to its ID inside the same folder, and keeps the folder's own `JDex.md` up to date. A category note (`NN.00`, or any file named JDex) stays where it is: it is not filed and it is not rewritten. Varsto never replaces a file (a clash gets a new name), keeps the previous version of a file it replaces, and removes only empty folders. Files kept as placeholders are skipped and listed.
 
 ## Good to know
 

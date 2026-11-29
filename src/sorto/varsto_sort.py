@@ -22,6 +22,7 @@ from sorto.identify import identify_file
 from sorto.jd import JDIndex, scan_jd
 from sorto.models import Classification
 from sorto.plan import PlanError, plan_destination
+from sorto.util import is_jdex_note
 from sorto.varsto import VarstoError, VarstoMcp
 
 JDEX_NAME = "JDex.md"
@@ -93,10 +94,18 @@ def _index_text(index: JDIndex) -> str:
 
 
 def _index_rel(root: Path) -> str:
-    for p in sorted(root.rglob("*.md")):
-        if "jdex" in p.name.lower():
-            return p.relative_to(root).as_posix()
-    return JDEX_NAME
+    """The index sorto writes is ``JDex.md`` in the folder root.
+
+    A category note such as ``13.00 JDex/JDex.md`` sorts first in a full tree.
+    Treating that file as the index would replace the category's own list.
+    """
+    try:
+        names = [p.name for p in root.iterdir() if p.is_file() and p.name.lower() == "jdex.md"]
+    except OSError:
+        return JDEX_NAME
+    if JDEX_NAME in names:
+        return JDEX_NAME
+    return names[0] if names else JDEX_NAME
 
 
 def sort_folder(
@@ -120,8 +129,14 @@ def sort_folder(
     emptied: set[str] = set()
     for f in files:
         rel = f.get("path", "")
-        if rel == report.index_path:
-            continue  # sorto's own index is not a file to sort
+        if is_jdex_note(rel):
+            # The folder's own JDex.md is rewritten below. Every other index
+            # file, including a category note, stays where it is.
+            if rel != report.index_path:
+                report.steps.append(
+                    Step(rel, "skipped", "part of the Johnny.Decimal index; left where it is")
+                )
+            continue
         if not _needs_analysis(f):
             if f.get("state") != "local":
                 report.steps.append(

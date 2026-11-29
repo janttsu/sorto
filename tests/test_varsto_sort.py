@@ -75,6 +75,28 @@ def test_sort_files_invoice_moves_and_index(tmp_path: Path) -> None:
     assert "13.13" in (tmp_path / "JDex.md").read_text(encoding="utf-8")
 
 
+def test_a_category_note_is_not_the_index_and_is_not_rewritten(tmp_path: Path) -> None:
+    make_folder(tmp_path)
+    note = tmp_path / "10-19 Life" / "13 Money" / "13.00 JDex" / "JDex.md"
+    note.parent.mkdir(parents=True)
+    original = "# 13.00 JDex — 13 Money\n\n- 13.13 Invoices — bills\n"
+    note.write_text(original, encoding="utf-8")
+    (note.parent / "statement.pdf").write_bytes(b"%PDF")
+    with client(tmp_path) as v:
+        report = sort_folder(v, "archive", cfg_for(tmp_path), llm())
+    assert note.read_text(encoding="utf-8") == original
+    assert (note.parent / "statement.pdf").read_bytes() == b"%PDF"
+    assert report.index_path == "JDex.md"
+    assert (tmp_path / "JDex.md").is_file()
+    assert "13.13" in (tmp_path / "JDex.md").read_text(encoding="utf-8")
+    left = [s for s in report.steps if s.action == "skipped" and "index" in s.detail]
+    assert {s.path for s in left} == {
+        "10-19 Life/13 Money/13.00 JDex/JDex.md",
+        "10-19 Life/13 Money/13.00 JDex/statement.pdf",
+    }
+    assert all(s.path != "JDex.md" for s in report.steps)
+
+
 def test_the_index_is_not_a_file_to_sort(tmp_path: Path) -> None:
     make_folder(tmp_path)
     with client(tmp_path) as v:
