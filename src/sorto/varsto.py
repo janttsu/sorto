@@ -176,12 +176,20 @@ class VarstoMcp:
                 raise VarstoError(f"{name}: the answer is not JSON") from e
         return text
 
+    def _object_list(self, name: str, result: Any) -> list[dict[str, Any]]:
+        if not isinstance(result, list) or any(not isinstance(item, dict) for item in result):
+            raise VarstoError(f"{name}: the answer is not a list of objects")
+        return result
+
     def folders(self) -> list[dict[str, Any]]:
         """The folders this key may see: name, access (ro, analyse or rw), local_path."""
-        return list(self.call("varsto_folders"))
+        return self._object_list("varsto_folders", self.call("varsto_folders"))
 
     def files(self, folder: str, *, with_analysis: bool = True) -> list[dict[str, Any]]:
-        return list(self.call("varsto_files", {"folder": folder, "with_analysis": with_analysis}))
+        return self._object_list(
+            "varsto_files",
+            self.call("varsto_files", {"folder": folder, "with_analysis": with_analysis}),
+        )
 
     def set_analysis(
         self,

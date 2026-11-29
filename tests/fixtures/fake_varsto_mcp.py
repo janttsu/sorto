@@ -47,6 +47,9 @@ def main():
                 "id": msg["id"],
                 "error": {"code": -32000, "message": "vault is locked"},
             }
+        elif mode == "object" and msg.get("method") == "tools/call":
+            result = {"content": [{"type": "text", "text": '{"ok": true}'}], "isError": False}
+            out = {"jsonrpc": "2.0", "id": msg["id"], "result": result}
         elif mode == "badjson" and msg.get("method") == "tools/call":
             result = {"content": [{"type": "text", "text": "{not json"}], "isError": False}
             out = {"jsonrpc": "2.0", "id": msg["id"], "result": result}
