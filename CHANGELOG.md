@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `sorto varsto sort` removes an emptied inbox folder and the empty folders above it. An area, category or ID folder stays.
 - `sorto varsto sort` keeps its index at the folder's own `JDex.md`. A category note (`NN.00`, or any other file named JDex) is left where it is and is not rewritten. Before, the first note in the tree was treated as that index.
 - A Varsto tool answer that starts like JSON but is not is reported as a Varsto error, instead of raising a parser error.
 - `sorto varsto sort FOLDER [--dry-run] [--model NAME]`: analyses, files and indexes a Varsto folder through its MCP server (moves inside the folder, analyses recorded in Varsto, `JDex.md` kept up to date). Nothing is overwritten or deleted except empty folders.

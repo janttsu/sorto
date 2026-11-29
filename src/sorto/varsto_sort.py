@@ -22,7 +22,7 @@ from sorto.identify import identify_file
 from sorto.jd import JDIndex, scan_jd
 from sorto.models import Classification
 from sorto.plan import PlanError, plan_destination
-from sorto.util import is_jdex_note
+from sorto.util import JD_FOLDER_RE, is_jdex_note
 from sorto.varsto import VarstoError, VarstoMcp
 
 JDEX_NAME = "JDex.md"
@@ -198,13 +198,26 @@ def sort_folder(
         client.write(folder, report.index_path, text)
         report.index_written = True
     if not dry_run:
-        for d in sorted(emptied, key=lambda p: p.count("/"), reverse=True):
-            if d and (root / d).is_dir() and not any((root / d).iterdir()):
+        pending = sorted(emptied, key=lambda p: p.count("/"), reverse=True)
+        seen: set[str] = set()
+        while pending:
+            d = pending.pop(0)
+            if not d or d in seen or d in ("", "."):
+                continue
+            seen.add(d)
+            # An area, category or ID folder stays even when the last file leaves it.
+            if JD_FOLDER_RE.match(d.rsplit("/", 1)[-1]):
+                continue
+            folder_path = root / d
+            if folder_path.is_dir() and not any(folder_path.iterdir()):
                 try:
                     client.rmdir(folder, d)
-                    report.removed_dirs.append(d)
                 except VarstoError:
-                    pass
+                    continue
+                report.removed_dirs.append(d)
+                parent = str(Path(d).parent)
+                if parent not in ("", "."):
+                    pending.append(parent)
     return report
 
 

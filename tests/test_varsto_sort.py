@@ -97,6 +97,17 @@ def test_a_category_note_is_not_the_index_and_is_not_rewritten(tmp_path: Path) -
     assert all(s.path != "JDex.md" for s in report.steps)
 
 
+def test_an_emptied_inbox_is_removed_and_an_id_folder_is_not(tmp_path: Path) -> None:
+    make_folder(tmp_path)
+    fake = FakeLLMClient(routes={"invoice": INVOICE_ID, "trip": INVOICE_ID})
+    with client(tmp_path) as v:
+        report = sort_folder(v, "archive", cfg_for(tmp_path), fake)
+    assert report.count("moved") == 2
+    assert not (tmp_path / "inbox").exists()
+    assert "inbox/2026-07" in report.removed_dirs and "inbox" in report.removed_dirs
+    assert (tmp_path / "10-19 Life" / "13 Money" / "13.13 Invoices").is_dir()
+
+
 def test_the_index_is_not_a_file_to_sort(tmp_path: Path) -> None:
     make_folder(tmp_path)
     with client(tmp_path) as v:
