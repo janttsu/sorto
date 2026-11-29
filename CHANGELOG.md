@@ -4,6 +4,15 @@
 
 - `sorto varsto sort FOLDER [--dry-run] [--model NAME]`: analyses, files and indexes a Varsto folder through its MCP server (moves inside the folder, analyses recorded in Varsto, `JDex.md` kept up to date). Nothing is overwritten or deleted except empty folders.
 - `sorto varsto check`: connects to a Varsto vault through `varsto mcp` (key in `VARSTO_MCP_KEY`) and lists the folders the key may use. A small MCP client (`sorto.varsto`) that the sorting will use to record analyses and file folders in Varsto.
+- JDex notes are never moved: a file named JDex or anything in an `NN.00`
+  folder of the source is skipped by the scan, never shown to the model,
+  listed at the end of the run, and refused right before any move. Before,
+  a source that was a Johnny.Decimal tree of its own could have its index
+  filed away as a document.
+- `sorto fsck` reports what does not belong in a JDex folder: a second note
+  (each described, with how much of it is out of date and what both list; a
+  clearly out-of-date older one is called a leftover and gets no proposed
+  changes) and files or folders that are not notes. Nothing is moved.
 - `--model NAME` (also `--llm-model`) for `run`, `resume` and `fsck`. Without
   it the TUI asks at the start which local model to use, listing every model
   the server has with its size and marking the default and the one in memory.
