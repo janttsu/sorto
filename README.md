@@ -16,7 +16,9 @@
 You need Python 3.11+, Ollama and pipx.
 
 ```bash
-ollama pull qwen3.6:35b-a3b                                # the default model, about 23 GB
+ollama pull qwen4:35b-a3b                                  # about 36 GB, needs Ollama 0.40.21 or newer
+printf 'FROM qwen4:35b-a3b\nPARAMETER num_ctx 65536\n' > Modelfile.64k
+ollama create qwen4:35b-a3b-64k -f Modelfile.64k           # the default model: 64k context
 pipx install git+https://github.com/janttsu/sorto.git
 
 sorto doctor ~/Downloads -t ~/Archive                       # checks the folders, the model, the tools
@@ -78,7 +80,7 @@ Thumbs.db
 - **Every run writes its own log.** `~/.sorto/<pair>/runs/run-<date>_<time>.log` lists each file, what the analysis said about it and where it went. The path is printed when the run starts. At the end the run also says what it left in the source and why (duplicates, files left for you, git repositories, software packages).
 - **It remembers its progress** in `~/.sorto/`, so a second run continues where the first stopped. Delete the pair's `index.sqlite` there to start over.
 - **Moves are crash-safe,** and on btrfs they use instant reflink clones between subvolumes.
-- **Any local model:** the default `qwen3.6:35b-a3b`, or for example a small `qwen3.5:9b` setup that is about 3× faster on a 6 GB GPU. Pick it with `--model`, or from the list the TUI shows at the start. New IDs and categories are decided by `structure_model` (the big one) either way.
+- **Any local model:** the default `qwen4:35b-a3b-64k`, or for example a small `qwen3.5:9b` setup that is about 3× faster on a 6 GB GPU. Pick it with `--model`, or from the list the TUI shows at the start. New IDs and categories are decided by `structure_model` (the big one) either way.
 
 More: [settings, models, reorganizing, photos, rules and safety details](docs/DETAILS.md).
 

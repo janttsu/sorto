@@ -111,7 +111,7 @@ This is always on. For every photo and video sorto collects the following:
   - captions, keywords and titles
 - **A preview the model can look at.** Each photo is sent as a downscaled image, 768 px on the longest side (ImageMagick, EXIF-rotated). Each video gets **3 frames** taken at 10%, 50% and 90% of its length (ffmpeg).
 
-`qwen3.6:35b-a3b` supports images, so the model sees the photo or the frames together with the capture date and GPS position. It uses them to recognise the trip, event or theme, for example a photo taken in Rome during May 2024 means `14.12 Rome 2024`. It also describes in English what it actually saw. The TUI shows a `Media:` line such as `taken 2024-05-14 15:02, GPS 41.9028,12.4964 = Rome, Italy (2 km away), Google Pixel 8, model viewed the image`.
+`qwen4:35b-a3b-64k` supports images, so the model sees the photo or the frames together with the capture date and GPS position. It uses them to recognise the trip, event or theme, for example a photo taken in Rome during May 2024 means `14.12 Rome 2024`. It also describes in English what it actually saw. The TUI shows a `Media:` line such as `taken 2024-05-14 15:02, GPS 41.9028,12.4964 = Rome, Italy (2 km away), Google Pixel 8, model viewed the image`.
 
 How this works in practice:
 
@@ -178,7 +178,7 @@ sorto reads the structure of the target at run time. Nothing about any particula
 
   **When that does not work either, the file stays.** The model answers `none` (no area fits, or it cannot name a sensible category), its confidence is below `new_id_min_confidence`, or the area has no free number: nothing is created, the file stays where it is, and the reason is written to the run log and `progress.jsonl`.
 
-  **The big model decides.** Naming a new ID, choosing its category, the check for an existing ID and inventing a category are always done by `structure_model` (`[llm]`, default `qwen3.6:35b-a3b`), also when you read the files with the small model: a new ID or category stays in the archive for good, and in testing the small model placed them poorly. A name the small model suggested is passed on as a suggestion only. On a GPU that holds one model at a time, Ollama swaps the models for these questions, so each new ID costs two model loads (about a minute); files that go to existing IDs are not affected. `structure_model = ""` lets the reading model decide. If the structure model is not on the server, the log says so and the reading model decides.
+  **The big model decides.** Naming a new ID, choosing its category, the check for an existing ID and inventing a category are always done by `structure_model` (`[llm]`, default `qwen4:35b-a3b-64k`), also when you read the files with the small model: a new ID or category stays in the archive for good, and in testing the small model placed them poorly. A name the small model suggested is passed on as a suggestion only. On a GPU that holds one model at a time, Ollama swaps the models for these questions, so each new ID costs two model loads (about a minute); files that go to existing IDs are not affected. `structure_model = ""` lets the reading model decide. If the structure model is not on the server, the log says so and the reading model decides.
 
   A new ID needs confidence of at least `new_id_min_confidence` (default 0.8). `--confirm` asks before creating it, `--dry-run` only shows it (`New ID:` in the TUI), and `--no-new-ids` or `allow_new_ids = false` turns it off. A made-up number from the model (say `40.36`) is never used; the file either gets the next free number in category 40 or stays where it is. sorto does not edit your JDex notes, so add new IDs there yourself (or to the script that generates them).
 - **A target without any IDs is refused.** `sorto run` stops at once with an error instead of asking the model to file into nothing.
@@ -200,21 +200,22 @@ sorto --help
 
 `make install` does the same. Optional helpers: `pdftotext` / `pdfinfo` (poppler), `exiftool`, `ffprobe`, `identify` (ImageMagick) and `file`.
 
-## The model: Qwen 3.6 35B on Ollama
+## The model: Qwen4 35B-A3B on Ollama
 
-The default is `qwen3.6:35b-a3b` on a stock Ollama at `http://127.0.0.1:11434/v1`. Use `--llm-url` / `[llm] url` for another local server, or let sorto take it from your Grok Build profile (below).
+The default is `qwen4:35b-a3b-64k` (the `qwen4:35b-a3b` weights with a 64k context, see the [quick start](../README.md#quick-start)) on a stock Ollama at `http://127.0.0.1:11434/v1`. Use `--llm-url` / `[llm] url` for another local server, or let sorto take it from your Grok Build profile (below).
 
 ### Choosing the model
 
 `--model NAME` (or `--llm-model`) says which local model reads the files. Without it, the TUI asks first: it lists every model the local server has, with size, parameters and quantization, marks the configured default and the one already in memory, and filters as you type; `Enter` uses the model, `Esc` leaves without running. Without a terminal (`--no-tui`, a pipe, a timer) the configured `[llm] model` is used. `sorto fsck` asks the same way for the model that reviews the tree (default: `structure_model`). The title bar shows the active model, and each analysis shows which model wrote it and how long it took. `[llm] models = [...]` lists the models `sorto doctor` loads and checks.
 
-Whichever model reads the files, new IDs and categories are named and placed by `[llm] structure_model` (default `qwen3.6:35b-a3b`); see [It respects your existing organization](#it-respects-your-existing-organization).
+Whichever model reads the files, new IDs and categories are named and placed by `[llm] structure_model` (default `qwen4:35b-a3b-64k`); see [It respects your existing organization](#it-respects-your-existing-organization).
 
 Measured on a desktop with a 6 GB GPU and 31 GB RAM with a sorto prompt of 6,600 tokens and an invoice PDF:
 
 | model | how it runs | per file (outline cached) | first file (outline not cached) |
 | --- | --- | --- | --- |
-| `qwen3.6:35b-a3b` | MoE, experts on the CPU, 30 tok/s | ~10 s | ~60 s (16 s load + 40 s outline) |
+| `qwen4:35b-a3b-64k` (default) | MoE, experts on the CPU, 64k context, about 20 tok/s | not measured yet | not measured yet |
+| `qwen3.6:35b-a3b` (previous default) | MoE, experts on the CPU, 30 tok/s | ~10 s | ~60 s (16 s load + 40 s outline) |
 | `qwen3.5:9b` as pulled | 64k context, 3.7 of 6.6 GB on the GPU, 8 tok/s | ~20 s | ~60 s |
 | `qwen3.5:9b-16k` | 16k context, `num_gpu 99`: all on the GPU, 47 tok/s | **3–4 s** | ~25 s (15 s load) |
 
@@ -334,7 +335,7 @@ Keys: `q` quit (finishes the current file), `p` pause, `d` dry-run toggle (only 
 
 `sorto fsck TARGET` checks the Johnny.Decimal tree and its JDex notes, and offers to bring the notes in line with the folders. The folders on disk are the truth. Nothing is written unless you accept it.
 
-**The model reviews the tree first, every time.** Before anything is proposed, the structure model (`structure_model`, `qwen3.6:35b-a3b` by default) goes through the tree. The TUI shows a progress bar, the phase, the category it is on, the time so far and about how long is left:
+**The model reviews the tree first, every time.** Before anything is proposed, the structure model (`structure_model`, `qwen4:35b-a3b-64k` by default) goes through the tree. The TUI shows a progress bar, the phase, the category it is on, the time so far and about how long is left:
 
 1. **Scanning:** every ID's files are counted and a dozen of their names sampled, from several subfolders.
 2. **Category by category:** one question per category, with its IDs, what the notes say about them, their subfolders, file counts and samples, and the other categories' names. The model writes a one-line description for each ID that has none, says which name fits the files where a note and a folder disagree, and points out IDs whose names say nothing, IDs that duplicate each other or another ID's subfolder, and IDs that belong in another category. Answers about IDs that were not asked about are dropped.
@@ -385,7 +386,7 @@ sorto remembers every file it has handled, so running it again on the same SOURC
   sorto run started 2026-10-01 10:26:05
   source:      /home/me/Downloads
   target:      /home/me/Archive
-  model:       qwen3.6:35b-a3b
+  model:       qwen4:35b-a3b-64k
   mode:        files are moved
 
   [2026-10-01 10:26:26] scan-0042.pdf  (212.4 KB, application/pdf)
