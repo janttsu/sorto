@@ -14,7 +14,7 @@ from sorto import STATE_DIR_NAME
 from sorto.util import state_dir, user_config_path
 
 DEFAULT_LLM_URL = "http://127.0.0.1:11434/v1"  # a stock Ollama; a Grok Build profile can override it
-DEFAULT_LLM_MODEL = "qwen3.6:35b-a3b"
+DEFAULT_LLM_MODEL = "qwen4:35b-a3b-64k"  # qwen4:35b-a3b with num_ctx 65536; see README
 DEFAULT_CONTEXT_WINDOW = 65536
 # Models offered for switching in the TUI (m). Only models measured to be
 # worth it on this kind of task are listed; users can add their own.
@@ -43,15 +43,15 @@ DEFAULT_CONFIG_TOML = """\
 
 [llm]
 # url = "http://127.0.0.1:11434/v1"
-# model = "qwen3.6:35b-a3b"
-# models = ["qwen3.6:35b-a3b", "qwen3.5:9b-16k"]   # what sorto doctor loads and checks
-# structure_model = "qwen3.6:35b-a3b"  # always decides new IDs and categories, whichever model reads the
+# model = "qwen4:35b-a3b-64k"
+# models = ["qwen4:35b-a3b-64k", "qwen3.5:9b-16k"]   # what sorto doctor loads and checks
+# structure_model = "qwen4:35b-a3b-64k"  # always decides new IDs and categories, whichever model reads the
 #                                      # files; "" = the model that reads the files decides them too
 # context_window = 65536       # keep equal to OLLAMA_CONTEXT_LENGTH / grok context_window
 temperature = 0.6
 top_p = 0.95
 max_tokens = 800
-reasoning_effort = "none"      # Qwen 3.6 thinks by default; "none" keeps answers fast
+reasoning_effort = "none"      # Qwen thinks by default; "none" keeps answers fast
 # timeout_sec = 1800
 # api = "auto"                 # Ollama's own API when the server is Ollama; "openai" or "ollama" forces one
 # keep_alive = "run"           # Ollama: keep the model loaded while sorto runs; "" = the server's timeout; "45m"

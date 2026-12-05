@@ -46,7 +46,7 @@ class ModelPicker(App[str | None]):
     def compose(self) -> ComposeResult:
         yield Static(Text(" sorto — choose the local model"), id="title")
         yield Static(Text(self.purpose), id="purpose")
-        yield Input(placeholder="type to filter, e.g. qwen3.6", id="filter")
+        yield Input(placeholder="type to filter, e.g. qwen4", id="filter")
         yield ListView(id="models")
         yield Static(
             Text.assemble((" ↑↓ ", "bold #0f1419 on #8b949e"), " move   ", (" Enter ", "bold #0f1419 on #7ee787"),

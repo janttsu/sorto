@@ -34,9 +34,9 @@ def _write_grok() -> None:
     (grok / "config.toml").write_text(GROK, encoding="utf-8")
 
 
-def test_defaults_are_qwen36_local(inbox: Path, target: Path) -> None:
+def test_defaults_are_qwen4_64k_local(inbox: Path, target: Path) -> None:
     cfg = load_config(inbox, target)
-    assert cfg.llm_model == "qwen3.6:35b-a3b"
+    assert cfg.llm_model == "qwen4:35b-a3b-64k"
     assert cfg.llm_url.startswith("http://127.0.0.1:")
     assert cfg.reasoning_effort == "none"
     assert cfg.context_window == 65536

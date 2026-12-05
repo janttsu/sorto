@@ -15,7 +15,7 @@
 # Env: OUT (default ~/shots), COLS/ROWS (140x60), FONT_SIZE (11), NO_RESET=1 keeps
 # the current demo data, FILE_TIMEOUT seconds per file (900), DISPLAY_NUM (99),
 # SORTO_ARGS extra run options (e.g. "--model qwen3.5:9b-16k"); without --model the TUI would ask first,
-# so the model given in MODEL (default qwen3.6:35b-a3b) is passed.
+# so the model given in MODEL (default qwen4:35b-a3b-64k) is passed.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -30,7 +30,7 @@ SORTO="${SORTO:-$(command -v sorto || echo "$HOME/.local/bin/sorto")}"
 SESSION=sortodemo
 TMUXCONF="$OUT/.tmux.conf"
 read -r -a EXTRA <<<"${SORTO_ARGS:-}"
-MODEL="${MODEL:-qwen3.6:35b-a3b}"
+MODEL="${MODEL:-qwen4:35b-a3b-64k}"
 BG='#0f1419'
 
 mkdir -p "$OUT"
